@@ -14,27 +14,36 @@
     background: #f4f1ea;
   }
   header {
-    position: sticky;
-    top: 0;
-    z-index: 2;
     background: #1c1917;
     color: #faf7f2;
-    padding: 16px 16px 12px;
+    padding: 16px;
   }
   header h1 { font-size: 1.25rem; line-height: 1.25; margin: 0 0 6px; }
-  header p { margin: 0 0 10px; color: #d6d3d1; font-size: 0.92rem; }
-  input[type="search"] {
-    width: 100%;
-    font: inherit;
-    padding: 10px 12px;
-    border: 0;
-    border-radius: 8px;
-  }
-  main { max-width: 720px; margin: 0 auto; padding: 16px 16px 48px; }
+  header p { margin: 0; color: #d6d3d1; font-size: 0.92rem; }
+  main { max-width: 720px; margin: 0 auto; padding: 16px 16px 64px; }
   h2 { font-size: 1.15rem; margin: 28px 0 8px; }
   h3 { font-size: 1rem; margin: 18px 0 8px; }
   p { margin: 8px 0; }
   .note { color: #44403c; font-size: 0.92rem; }
+  label.field { display: block; margin: 10px 0 4px; font-size: 0.85rem; color: #44403c; }
+  select, input[type="search"] {
+    width: 100%;
+    font: inherit;
+    font-size: 16px;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #d6d3d1;
+    background: #fff;
+    color: #1c1917;
+  }
+  .checks { margin: 8px 0 4px; }
+  .checks label {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 8px 0;
+  }
+  .checks input { width: 1.15rem; height: 1.15rem; margin-top: 2px; }
   .card {
     background: #fff;
     border: 1px solid #e7e5e4;
@@ -48,101 +57,140 @@
   .base { border-color: #15803d; }
   .warn { border-color: #b45309; }
   .out { background: #fafaf9; }
-  .callout {
-    border-radius: 12px;
-    padding: 12px 14px;
-    margin: 12px 0;
-  }
+  .callout { border-radius: 12px; padding: 12px 14px; margin: 12px 0; }
   .info { background: #e0f2fe; }
   .danger { background: #fee2e2; }
   .ok { background: #dcfce7; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 8px; }
+  .stat { background: #fff; border: 1px solid #e7e5e4; border-radius: 12px; padding: 12px; }
+  .stat b { display: block; font-size: 1.15rem; }
+  .stat span { color: #57534e; font-size: 0.82rem; }
+  .bar { display: grid; grid-template-columns: 7.5rem 1fr auto; gap: 8px; align-items: center; margin: 6px 0; font-size: 0.88rem; }
+  .track { background: #e7e5e4; border-radius: 999px; height: 10px; }
+  .fill { background: #0369a1; height: 10px; border-radius: 999px; }
+  details { margin: 16px 0; }
+  summary { font-weight: 650; cursor: pointer; padding: 8px 0; }
   ul { margin: 8px 0; padding-left: 1.15rem; }
-  li { margin: 4px 0; }
-  .hide { display: none; }
   @media (min-width: 800px) {
     header h1 { font-size: 1.6rem; }
-    main { padding-top: 24px; }
-  }
-  @media print {
-    header { position: static; background: #fff; color: #000; }
-    header p, input { color: #000; }
-    input { display: none; }
-    body { background: #fff; }
-    .card { break-inside: avoid; }
   }
 </style>
 </head>
 <body>
 <header>
   <h1>Costo aziendale developer, dipendenti 2026</h1>
-  <p>Azienda italiana sotto i 15 dipendenti. Cifre in euro al mese, costo datore, salvo dove è indicato l’anno.</p>
-  <input id="q" type="search" placeholder="Cerca un paese, es. Lettonia" autocomplete="off">
-  <p style="margin:10px 0 0"><a id="dl" style="color:#faf7f2" href="budget-developer-est.pdf">Scarica il PDF</a></p>
+  <p>File HTML da aprire nel browser. I menu ricalcolano le cifre. Azienda italiana sotto i 15 dipendenti.</p>
 </header>
 <main>
+  <h2>Menu</h2>
+  <label class="field" for="q">Cerca un paese</label>
+  <input id="q" type="search" placeholder="Es. Lettonia, Sud, Romania" autocomplete="off">
+
+  <label class="field" for="scope">Quali paesi mostrare</label>
+  <select id="scope">
+    <option value="all">Tutti i paesi</option>
+    <option value="eu">Solo UE, dati clienti ammessi</option>
+    <option value="out">Fuori UE, solo confronto</option>
+  </select>
+
+  <label class="field" for="basis">Tipo di contratto</label>
+  <select id="basis">
+    <option value="direct">Dipendente, società locale o vostra</option>
+    <option value="eor">Dipendente via employer of record</option>
+  </select>
+
+  <label class="field" for="preset">Produttività</label>
+  <select id="preset">
+    <option value="low">Prudenziale: junior 35%, middle 65%</option>
+    <option value="base" selected>Base: junior 45%, middle 75%</option>
+    <option value="high">Alta: junior 55%, middle 85%</option>
+  </select>
+
+  <div class="checks">
+    <label><input id="supervise" type="checkbox" checked> Carica la supervisione sul senior</label>
+    <label><input id="ramp" type="checkbox"> Primo anno, con rampa</label>
+    <label><input id="ua" type="checkbox" checked> Ucraina al 92% di disponibilità</label>
+  </div>
+  <p id="basisNote" class="note"></p>
+  <p id="prodNote" class="note"></p>
+
   <h2>Piano della squadra</h2>
-  <p class="note">Quattro persone, prodotto e ticket, specifiche in inglese, dati clienti solo nell’UE, orario 9–18 italiano. Mix: 1 senior e 3 middle.</p>
+  <p class="note">Quattro persone, prodotto e ticket, specifiche in inglese, dati clienti solo nell’UE, orario 9–18 italiano. Mix: 1 senior e 3 middle. Queste tre righe sono il piano scelto e non seguono i menu.</p>
   <article class="card base">
     <strong>Base · €214.000 l’anno</strong>
     <div class="meta">Società italiana sotto i 15. Persone al Sud, assunzione diretta. Circa €17.800 al mese.</div>
   </article>
   <article class="card">
     <strong>Alternativa · €196.000 l’anno</strong>
-    <div class="meta">Società italiana. Persone in Bulgaria, dipendenti via employer of record. Circa €16.400 al mese.</div>
+    <div class="meta">Società italiana. Persone in Bulgaria, dipendenti via employer of record.</div>
   </article>
   <article class="card warn">
     <strong>Solo se la direzione è davvero lì · €169.000 l’anno</strong>
     <div class="meta">Società bulgara, senza la fee da €560. Se i soci vivono e decidono in Italia, la società può essere considerata residente fiscale italiana.</div>
   </article>
-  <p class="note">Stessa squadra negli altri paesi UE dell’est. Lettonia via EOR €214.000, come il Sud, e €187.000 senza EOR. Slovenia €213.000 senza EOR e €240.000 via EOR. Slovacchia €247.000 senza EOR. Estonia €250.000 senza EOR. Romania via EOR circa €206.000. Lituania via EOR circa €204.000.</p>
+  <p class="note">Stessa squadra: Lettonia via EOR €214.000 e €187.000 senza EOR. Slovenia €213.000 senza EOR. Slovacchia €247.000 senza EOR. Estonia €250.000 senza EOR. Romania via EOR circa €206.000. Lituania via EOR circa €204.000.</p>
 
-  <div class="callout info">
-    <strong>Come è fatto il numero</strong>
-    <p>Lordo di mercato più contributi a carico azienda. In Italia, sotto i 15 nel commercio, INPS datore 29,51%, TFR 6,91%, INAIL 0,4%: la RAL si moltiplica per 1,368, più €180 al mese. All’estero, più €100 al mese di strumenti. La colonna EOR aggiunge €560 a persona. Fascia intorno alla mediana: circa ±15% sul lordo. AI, cloud o sicurezza: +25%.</p>
+  <div class="stats" id="stats"></div>
+
+  <h2>Senior, costo datore senza EOR</h2>
+  <p class="note">Euro al mese. La lunghezza segue il costo. Il Nord Italia è a €6.793.</p>
+  <div id="bars"></div>
+
+  <h2>Costo per unità di output</h2>
+  <p class="note">Euro al mese per l’output di un senior a regime. Segue i menu qui sopra.</p>
+  <div id="per"></div>
+
+  <h2>Paesi</h2>
+  <p id="empty" class="note" hidden>Nessun paese con questo nome nel gruppo selezionato.</p>
+  <div id="euBlock">
+    <h3>Italia e Unione europea</h3>
+    <div id="eu"></div>
   </div>
-
-  <h2 id="paesi">Paesi</h2>
-  <p class="note">Junior, middle e senior. La seconda riga è il costo con employer of record. L’Italia resta assunzione diretta.</p>
-
-  <h3>Italia e Unione europea</h3>
-  <div id="eu"></div>
-  <h3>Fuori dall’UE, solo confronto</h3>
-  <p class="note">I dati dei clienti restano nell’Unione. Questi paesi non entrano nel piano operativo.</p>
-  <div id="out"></div>
+  <div id="outBlock">
+    <h3>Fuori dall’UE, solo confronto</h3>
+    <p class="note">I dati dei clienti restano nell’Unione. Questi paesi non entrano nel piano operativo.</p>
+    <div id="out"></div>
+  </div>
 
   <div class="callout danger">
     <strong>Russia e Bielorussia: non vanno a budget</strong>
-    <p>Il mercato locale esisterebbe, grossomodo €1.800–€6.300 al mese in Russia e €1.200–€3.400 in Bielorussia. Gli employer of record non aprono contratti in questi due paesi, i pagamenti sono ostacolati dalle sanzioni UE e un trasferimento di dati personali non regge. La riga di budget è zero.</p>
+    <p>Il mercato locale esisterebbe, grossomodo €1.800–€6.300 al mese in Russia e €1.200–€3.400 in Bielorussia. Gli employer of record non aprono contratti in questi due paesi e i pagamenti sono ostacolati dalle sanzioni UE. La riga di budget è zero.</p>
   </div>
 
+  <details>
+    <summary>Confronto: 1 senior, 2 middle, 1 junior</summary>
+    <p class="note">Non è il piano scelto. Il costo mese segue il menu del contratto. L’output segue produttività, supervisione, rampa e Ucraina.</p>
+    <div id="teams"></div>
+  </details>
+
   <h2>Analisti e helpdesk, Italia remota</h2>
-  <p class="note">Dipendenti italiani, remoto da qualunque città. Stesso moltiplicatore 36,8% più €180 al mese. Fonte RAL: EgoValeo, functional analyst, novembre 2026.</p>
+  <p class="note">Dipendenti italiani, remoto da qualunque città. Moltiplicatore 36,8% più €180 al mese. Fonte RAL: EgoValeo, novembre 2026.</p>
   <article class="card"><strong>Helpdesk</strong><div class="meta">RAL €28.000 · €3.370 al mese · €40.500 l’anno</div></article>
   <article class="card"><strong>Analista junior</strong><div class="meta">RAL €32.500 · €3.890 al mese · €46.600 l’anno</div></article>
   <article class="card"><strong>Analista middle</strong><div class="meta">RAL €37.500 · €4.460 al mese · €53.500 l’anno</div></article>
   <article class="card"><strong>Analista senior</strong><div class="meta">RAL €42.500 · €5.030 al mese · €60.300 l’anno</div></article>
   <div class="callout ok">
     <strong>Junior da formare, che fa anche helpdesk</strong>
-    <p>RAL €30.000, €3.600 al mese, €43.200 l’anno. Per sei mesi il senior rivede i ticket, circa mezza giornata a settimana. Dal settimo mese tiene chiamate e ticket ordinari. La ricerca di questa persona costa circa €3.000.</p>
+    <p>RAL €30.000, €3.600 al mese, €43.200 l’anno. Per sei mesi il senior rivede i ticket. Dal settimo mese tiene chiamate e ticket ordinari.</p>
   </div>
   <article class="card"><strong>4 developer al Sud</strong><div class="meta">€17.800 al mese · €214.000 l’anno</div></article>
   <article class="card"><strong>5, con analista middle</strong><div class="meta">€22.300 al mese · €267.000 l’anno</div></article>
   <article class="card base"><strong>5, con junior formato da noi</strong><div class="meta">€21.400 al mese · €257.000 l’anno</div></article>
   <article class="card"><strong>6, analista e helpdesk</strong><div class="meta">€25.700 al mese · €308.000 l’anno</div></article>
 
-  <h2>Note da non dimenticare</h2>
+  <h2>Note</h2>
+  <div class="callout info">
+    Lordo di mercato più contributi a carico azienda. In Italia, sotto i 15 nel commercio, INPS datore 29,51%, TFR 6,91%, INAIL 0,4%: la RAL si moltiplica per 1,368, più €180 al mese. All’estero, più €100 al mese di strumenti. L’employer of record aggiunge €560 a persona.
+  </div>
   <ul>
     <li>Gli assunti all’estero tramite employer of record non contano nel tetto dei 15 dipendenti italiani.</li>
-    <li>Nel commercio la CIGS scatta dai 50 dipendenti. L’obbligo di riserva per le assunzioni di persone con disabilità scatta da 15.</li>
-    <li>Una tantum legale, se si assume fuori dallo SEE: €4.000–€8.000 per paese, non per ogni persona.</li>
-    <li>Recruiting developer, fuori dal costo mensile: circa €10.000 senior e €6.000 middle.</li>
-    <li>Ucraina: netto DOU estate 2026 riportato a lordo, contributo datore 22% solo fino al tetto. Crimea e le oblast occupate escluse.</li>
+    <li>Nel commercio la CIGS scatta dai 50 dipendenti. L’obbligo di riserva per le persone con disabilità scatta da 15.</li>
+    <li>Una tantum legale fuori dallo SEE: €4.000–€8.000 per paese.</li>
+    <li>Ucraina: netto DOU estate 2026, contributo datore 22% solo fino al tetto. Crimea e le oblast occupate escluse.</li>
   </ul>
-  <p class="note">Documento di lavoro, dicembre 2026. Le aliquote con «circa» sui Balcani minori vanno confermate col payroll locale.</p>
 </main>
 <script>
-const eur = (n) => "€" + Math.round(n).toLocaleString("it-IT");
-const eu = [
+const EU = [
   ["Nord Italia", "36,8% sotto 15", [3715, 5311, 6793], null],
   ["Sud Italia", "36,8% sotto 15", [3030, 4171, 5311], null],
   ["Polonia", "22%", [2418, 4248, 6200], [2978, 4808, 6760]],
@@ -158,7 +206,7 @@ const eu = [
   ["Lituania", "1,8%", [1932, 3357, 4680], [2492, 3917, 5240]],
   ["Grecia", "21,8%", [1805, 3023, 4241], [2365, 3583, 4801]]
 ];
-const out = [
+const OUT = [
   ["Serbia", "15,15%", [1867, 3364, 4976], [2427, 3924, 5536]],
   ["Bosnia ed Erzegovina", "~12%", [1372, 2380, 3500], [1932, 2940, 4060]],
   ["Montenegro", "~12%", [1484, 2604, 3724], [2044, 3164, 4284]],
@@ -171,23 +219,148 @@ const out = [
   ["Armenia", "~7,5%", [1215, 1968, 2935], [1775, 2528, 3495]],
   ["Azerbaigian", "~22,5%", [1242, 2100, 3080], [1802, 2660, 3640]]
 ];
-function line(band) {
-  return "Junior " + eur(band[0]) + " · Middle " + eur(band[1]) + " · Senior " + eur(band[2]);
+const PRESETS = {
+  base: { j: 0.45, m: 0.75, s: 1, jr: 0.55, mr: 0.8, sr: 0.9, sj: 0.15, sm: 0.05 },
+  low: { j: 0.35, m: 0.65, s: 1, jr: 0.45, mr: 0.7, sr: 0.85, sj: 0.2, sm: 0.08 },
+  high: { j: 0.55, m: 0.85, s: 1, jr: 0.7, mr: 0.9, sr: 0.95, sj: 0.1, sm: 0.03 }
+};
+const TEAMS = [
+  ["Tutta Nord Italia", 21130, 21130, 1],
+  ["Tutta Sud Italia", 16683, 16683, 1],
+  ["Tutta Romania", 13488, 15728, 1],
+  ["Tutta Lituania", 13326, 15566, 1],
+  ["Tutta Bulgaria", 12652, 14892, 1],
+  ["Senior Nord + 2 middle Romania + junior Sud", 16567, 17687, 1],
+  ["Tutta Georgia", 8108, 10348, 1],
+  ["Tutta Ucraina", 15187, 17427, "ua"]
+];
+
+const eur = (n) => "€" + Math.round(n).toLocaleString("it-IT");
+const cashOf = (row, basis) => (basis === "eor" && row[3] ? row[3] : row[2]);
+const costPerSe = (cash, seniorCash, output, ramp, supervision, avail, supervise, useRamp) => {
+  const denom = output * (useRamp ? ramp : 1) * avail;
+  const numer = cash + (supervise ? supervision * seniorCash : 0);
+  return numer / denom;
+};
+const bandPerSe = (band, avail, w, supervise, useRamp) => {
+  const senior = band[2];
+  return [
+    costPerSe(band[0], senior, w.j, w.jr, w.sj, avail, supervise, useRamp),
+    costPerSe(band[1], senior, w.m, w.mr, w.sm, avail, supervise, useRamp),
+    costPerSe(band[2], senior, w.s, w.sr, 0, avail, supervise, useRamp)
+  ];
+};
+const line = (band) => "Junior " + eur(band[0]) + " · Middle " + eur(band[1]) + " · Senior " + eur(band[2]);
+
+function state() {
+  return {
+    q: document.getElementById("q").value.trim().toLowerCase(),
+    scope: document.getElementById("scope").value,
+    basis: document.getElementById("basis").value,
+    w: PRESETS[document.getElementById("preset").value],
+    supervise: document.getElementById("supervise").checked,
+    ramp: document.getElementById("ramp").checked,
+    ua: document.getElementById("ua").checked
+  };
 }
-function paint(list, el, extra) {
-  el.innerHTML = list.map((row) => {
-    const eor = row[3] ? line(row[3]) : "Assunzione diretta, senza fee";
-    return '<article class="card ' + extra + '" data-name="' + row[0].toLowerCase() + '"><strong>' + row[0] + '</strong><div class="meta">Contributi datore ' + row[1] + '</div><div class="nums">' + line(row[2]) + '</div><div class="meta">EOR: ' + eor + '</div></article>';
+
+function cards(rows, basis, extra) {
+  return rows.map((row) => {
+    const band = cashOf(row, basis);
+    const note = basis === "eor" && !row[3] ? " · assunzione diretta" : "";
+    return '<article class="card ' + extra + '"><strong>' + row[0] + '</strong><div class="meta">Contributi datore ' + row[1] + note + '</div><div class="nums">' + line(band) + '</div></article>';
   }).join("");
 }
-paint(eu, document.getElementById("eu"), "");
-paint(out, document.getElementById("out"), "out");
-document.getElementById("q").addEventListener("input", (event) => {
-  const q = event.target.value.trim().toLowerCase();
-  document.querySelectorAll("[data-name]").forEach((node) => {
-    node.classList.toggle("hide", q.length > 0 && !node.dataset.name.includes(q));
+
+function render() {
+  const s = state();
+  const match = (row) => row[0].toLowerCase().includes(s.q);
+  const eu = EU.filter(match);
+  const out = OUT.filter(match);
+  const showEu = s.scope !== "out";
+  const showOut = s.scope !== "eu";
+  document.getElementById("euBlock").hidden = !(showEu && eu.length);
+  document.getElementById("outBlock").hidden = !(showOut && out.length);
+  document.getElementById("eu").innerHTML = cards(eu, s.basis, "");
+  document.getElementById("out").innerHTML = cards(out, s.basis, "out");
+  const visible = (showEu ? eu.length : 0) + (showOut ? out.length : 0);
+  const hiddenHit = s.q && s.scope === "eu" && eu.length === 0 && out.length > 0;
+  const empty = document.getElementById("empty");
+  empty.hidden = visible > 0 && !hiddenHit;
+  empty.textContent = hiddenHit
+    ? "Trovato, ma fuori dall’Unione. Passa a «Tutti i paesi»."
+    : "Nessun paese con questo nome. «Sud» trova il Sud Italia, «Rom» la Romania.";
+
+  document.getElementById("basisNote").textContent = s.basis === "direct"
+    ? "Cifre senza fee di piattaforma. Per l’estero si possono rileggere aggiungendo €560, oppure dal menu «employer of record»."
+    : "Estero: stesso costo più €560 al mese. Italia: resta assunzione diretta, la fee non si applica.";
+  document.getElementById("prodNote").textContent =
+    "Un senior a regime vale 1. Un middle vale " + Math.round(s.w.m * 100) +
+    "% di quell’output, un junior " + Math.round(s.w.j * 100) +
+    "%. La scala è la stessa in ogni paese. Supervisione, scenario base: 0,15 senior per ogni junior e 0,05 per ogni middle.";
+
+  const all = [...EU, ...OUT].filter((row) => {
+    if (!match(row)) return false;
+    const isEu = EU.includes(row);
+    if (s.scope === "eu") return isEu;
+    if (s.scope === "out") return !isEu;
+    return true;
   });
+  const ranked = all.map((row) => {
+    const band = cashOf(row, s.basis);
+    const avail = row[0] === "Ucraina" && s.ua ? 0.92 : 1;
+    const per = bandPerSe(band, avail, s.w, s.supervise, s.ramp);
+    return { name: row[0], senior: row[2][2], per };
+  });
+  const nord = ranked.find((row) => row.name === "Nord Italia") || bandFallback("Nord Italia", s);
+  const romania = ranked.find((row) => row.name === "Romania") || bandFallback("Romania", s);
+  document.getElementById("stats").innerHTML = [
+    [eur(nord.per[2]), "Senior Nord, per senior-equivalente"],
+    [eur(nord.per[0]), "Junior Nord, per senior-equivalente"],
+    [eur(romania.per[2]), "Senior Romania, per senior-equivalente"],
+    [(nord.per[0] / nord.per[2]).toFixed(2).replace(".", ",") + "×", "Junior Nord rispetto al senior"]
+  ].map((item) => '<div class="stat"><b>' + item[0] + '</b><span>' + item[1] + '</span></div>').join("");
+
+  const maxSenior = Math.max(...[...EU, ...OUT].map((row) => row[2][2]));
+  const bars = [...EU, ...OUT].slice().sort((a, b) => a[2][2] - b[2][2]).filter(match);
+  document.getElementById("bars").innerHTML = bars.map((row) => {
+    const width = Math.round((row[2][2] / maxSenior) * 100);
+    return '<div class="bar"><span>' + row[0] + '</span><div class="track"><div class="fill" style="width:' + width + '%"></div></div><span>' + eur(row[2][2]) + '</span></div>';
+  }).join("");
+
+  document.getElementById("per").innerHTML = ranked.map((row) =>
+    '<article class="card"><strong>' + row.name + '</strong><div class="nums">Junior ' + eur(row.per[0]) +
+    ' · Middle ' + eur(row.per[1]) + ' · Senior ' + eur(row.per[2]) +
+    ' · junior ' + (row.per[0] / row.per[2]).toFixed(2).replace(".", ",") + '× il senior</div></article>'
+  ).join("");
+
+  document.getElementById("teams").innerHTML = TEAMS.map((row) => {
+    const avail = row[3] === "ua" ? (s.ua ? 0.92 : 1) : row[3];
+    const month = s.basis === "eor" ? row[2] : row[1];
+    const w = s.w;
+    const j = w.j * (s.ramp ? w.jr : 1) * avail;
+    const m = w.m * (s.ramp ? w.mr : 1) * avail;
+    let senior = w.s * (s.ramp ? w.sr : 1) * avail;
+    if (s.supervise) senior -= w.sj + 2 * w.sm;
+    const output = j + 2 * m + Math.max(senior, 0.15);
+    return '<article class="card"><strong>' + row[0] + '</strong><div class="nums">' + eur(month) +
+      ' al mese · output ' + output.toFixed(2).replace(".", ",") +
+      ' · ' + eur(month / output) + ' per senior-equivalente · ' + eur(month * 12) + ' l’anno</div></article>';
+  }).join("");
+}
+
+function bandFallback(name, s) {
+  const row = [...EU, ...OUT].find((item) => item[0] === name);
+  const band = cashOf(row, s.basis);
+  const avail = name === "Ucraina" && s.ua ? 0.92 : 1;
+  return { name, per: bandPerSe(band, avail, s.w, s.supervise, s.ramp) };
+}
+
+["q", "scope", "basis", "preset", "supervise", "ramp", "ua"].forEach((id) => {
+  document.getElementById(id).addEventListener("input", render);
+  document.getElementById(id).addEventListener("change", render);
 });
+render();
 </script>
 </body>
 </html>
